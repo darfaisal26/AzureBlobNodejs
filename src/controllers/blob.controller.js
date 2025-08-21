@@ -3,7 +3,11 @@ const blobService = require("../services/blob.services");
 exports.listBlobs = async (req, res) => {
   try {
     const blobs = await blobService.listBlobs();
-    res.status(200).json({ files: blobs, message: "Fetched successfully" });
+    const files = blobs.map((blob) => ({
+      name: blob,
+      url: `${process.env.AZURE_BLOB_URL}/${encodeURIComponent(blob)}`,
+    }));
+    res.status(200).json({ files, message: "Fetched successfully" });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -17,8 +21,12 @@ exports.uploadBlob = async (req, res) => {
     const blobName = req.file.originalname;
 
     const result = await blobService.uploadBlob(filePath, blobName);
+    const blobUrl = `${process.env.AZURE_BLOB_URL}/${blobName}`;
+    console.log(result, "result");
 
-    res.status(201).json({ file: result, message: "Uploaded successfully" });
+    res
+      .status(201)
+      .json({ file: result, url: blobUrl, message: "Uploaded successfully" });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -49,16 +57,6 @@ exports.deleteBlob = async (req, res) => {
     const { blobName } = req.params;
     const result = await blobService.deleteBlob(blobName);
     res.status(200).json({ result, message: "File Deleted" });
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-};
-
-exports.getSasForBlob = async (req, res) => {
-  try {
-    const { blobName } = req.params;
-    const sasUrl = await blobService.generateSasUrl(blobName, 30); // 30 minutes
-    res.json({ sasUrl });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

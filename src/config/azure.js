@@ -9,7 +9,6 @@ const accountName = process.env.AZURE_STORAGE_ACCOUNT_NAME;
 const accountKey = process.env.AZURE_STORAGE_ACCOUNT_KEY;
 const containerName = process.env.AZURE_CONTAINER_NAME;
 
-console.log(accountName, containerName);
 function generateContainerSasUrl(expiryMinutes = 60) {
   const sharedKeyCredential = new StorageSharedKeyCredential(
     accountName,
@@ -36,7 +35,6 @@ function generateContainerSasUrl(expiryMinutes = 60) {
 
 function getContainerClient() {
   const sasUrl = generateContainerSasUrl(30);
-  console.log(sasUrl, "sssss");
   return new ContainerClient(sasUrl);
 }
 
